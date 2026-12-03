@@ -38,6 +38,11 @@ def validate_entry(text: str) -> None:
         raise SystemExit("gate failed: length out of range")
     if text != text.strip() or "\n" in text or "\r" in text:
         raise SystemExit("gate failed: must be one line, no edge whitespace")
+    # No invisible characters: zero-width space, BOM, or non-ASCII
+    # whitespace that would break the one-line reading.
+    if any(ord(ch) in (0x200B, 0xFEFF) or (ch != " " and ch.isspace())
+           for ch in text):
+        raise SystemExit("gate failed: invisible or non-ASCII whitespace present")
     if len(text.split()) > MAX_WORDS:
         raise SystemExit("gate failed: more than 20 words")
     if text.count(".") != 1 or not text.endswith("."):
